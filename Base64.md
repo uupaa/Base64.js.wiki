@@ -1,21 +1,27 @@
-# Base64
-Base64.js は Base64 文字列への変換と復元機能を提供します。  
-また、URLで利用できない文字(+/=)を利用せず URL で安全に利用できるURLSafe64への変換と復元機能を提供します。
+# Base64.js
+Base64.js は Base64 文字列 または URLSafe64 文字列への変換と復元機能を提供します。
+
+URLBase64 文字列は、URL にそのまま埋め込めない文字(`+` `/` `=`)を、安全な文字(`-` `_`)に変換し、末尾の`=`を削除したものです。
 
 Base64.js は BinaryString.js の機能を利用しています。
+
+<a name="Base64">
+# Base64
+
+Base64(source:String, hasHighOrderByte:Boolean = false):Base64String は、[Base64.btoa](#Base64.btoa) の alias です。
 
 <a name="Base64.btoa">
 ## Base64.btoa
 
-Base64.btoa(source:String, normalize:Boolean = false):Base64String は、 source を Base64 文字列に変換します。
+Base64.btoa(source:String, hasHighOrderByte:Boolean = false):Base64String は、 source を Base64 文字列に変換します。
 
-XHR 由来のバイナリ文字列を Base64 に変換する場合は、normalize に true を指定します。
+XHR 由来の high-order byte (0x7f00) を含むバイナリ文字列を Base64 に変換する場合は、hasHighOrderByte に true を指定します。
 
 ```js
-function Base64_btoa(source,      // @arg String:
-                     normalize) { // @arg Boolean(= false): true is normalize
-                                  // @ret Base64String:
-                                  // @help: Base64.btoa
+function Base64_btoa(source,             // @arg String:
+                     hasHighOrderByte) { // @arg Boolean(= false): true is has high-order byte (0x7f).
+                                         // @ret Base64String:
+                                         // @help: Base64.btoa
     :
 }
 ```
@@ -32,10 +38,11 @@ function Base64_atob(base64) { // @arg Base64String:
     :
 }
 ```
+
 <a name="Base64.encode">
 ## Base64.encode
 
-Base64.encode(source:UTF16CharCodeArray, toURLSafe64:Boolean = false):Base64String/URLSafe64String は、 source に UTF16 文字コードの配列を受け取り、Base64 文字列に変換します。
+Base64.encode(source:UTF16CharCodeArray, toURLSafe64:Boolean = false):Base64String/URLSafe64String は、 source に 数値化されたUTF16の文字コードの配列を受け取り、Base64 文字列に変換します。
 
 toURLSafe64 に true を指定すると、URLSafe64 文字列に変換します。
 
@@ -52,7 +59,7 @@ function Base64_encode(source,        // @arg UTF16CharCodeArray:
 <a name="Base64.decode">
 ## Base64.decode
 
-Base64.decode(source:Base64String/URLSafe64String):UTF16CharCodeArray は、Base64 文字列 または URLSafe64 文字列を受け取り、UTF16 文字コードの配列を返します。
+Base64.decode(source:Base64String/URLSafe64String):UTF16CharCodeArray は、Base64 文字列 または URLSafe64 文字列を受け取り、数値化されたUTF16の文字コードの配列を返します。
 
 ```js
 function Base64_decode(source) { // @arg Base64String/URLSafe64String:
