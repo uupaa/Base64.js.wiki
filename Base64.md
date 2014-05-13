@@ -15,41 +15,60 @@ Base64.js は、String/Array/Uint8Array と Base64String/Base64ByteArray/Base64U
 
 | Types     | Values         |
 |-----------|----------------|
-| <a name="ByteArray"></a>ByteArray | 0〜255 までの数値(ASCII 文字コード)で構成された配列 |
-| <a name="Base64ByteArray"></a>Base64ByteArray | 0〜255 までの数値(Base64 化された ASCII 文字コード)で構成された配列 |
-| <a name="Base64Uint8Array"></a>Base64Uint8Array | 0〜255 までの数値(Base64 化された ASCII 文字コード)で構成された Uint8Array |
-| <a name="Uint8Array"></a>Uint8Array | UINT8(0〜255)の数値で構成された [TypedArray][] |
-| <a name="Base64String"></a>Base64String | A-Z,a-z,0-9,+,/ と末尾のパディング(= または ==)から構成される文字列 |
-| <a name="URLSafeString"></a>URLSafeString | A-Z,a-z,0-9,-_ から構成される文字列です。Base64String と異なり末尾のパディングはなし |
-
-
-
-
-
-Base64 文字列 または URLSafe64 文字列への変換と復元機能を提供します。
-
-URLBase64 文字列は、URL にそのまま埋め込めない文字(`+` `/` `=`)を、安全な文字(`-` `_`)に変換し、末尾の`=`を削除したものです。
-
-Base64.js は BinaryString.js の機能を利用しています。
+| <a name="ByteArray"></a>ByteArray | 0〜255 までの数値(ASCII 文字コード)で構成された配列です |
+| <a name="Base64ByteArray"></a>Base64ByteArray | 0〜255 までの数値(Base64 化された ASCII 文字コード)で構成された配列です |
+| <a name="Base64Uint8Array"></a>Base64Uint8Array | 0〜255 までの数値(Base64 化された ASCII 文字コード)で構成された Uint8Array です |
+| <a name="Uint8Array"></a>Uint8Array | UINT8(0〜255)の数値で構成された [TypedArray][] です |
+| <a name="Base64String"></a>Base64String | A-Z,a-z,0-9,+,/ と末尾のパディング(= または ==)から構成される文字列です |
+| <a name="URLSafe64String"></a>URLSafe64String | A-Z,a-z,0-9,-_ から構成された、URLの一部としてそのまま利用できるBase64 です。<br />`+`の代わりに`-`を使い、`/`の代わりに`_` を使います。末尾のパディング(=)はありません |
 
 <a name="Base64">
 # Base64
 
-Base64(source:String, hasHighOrderByte:Boolean = false):Base64String は、[Base64.btoa](#Base64.btoa) の alias です。
+Base64(source:String):Base64String は、[Base64.btoa](#Base64.btoa) の alias です。
 
 <a name="Base64.btoa">
 ## Base64.btoa
 
-Base64.btoa(source:String, hasHighOrderByte:Boolean = false):Base64String は、 source を Base64 文字列に変換します。
+Base64.btoa(source:String):Base64String は、 source を Base64 文字列に変換します。
 
-XHR 由来の high-order byte (0x7f00) を含むバイナリ文字列を Base64 に変換する場合は、hasHighOrderByte に true を指定します。
+XMLHttpRequest の responseText から取得した、high-order byte (0x7f00) を含むバイナリ文字列を Base64 に変換することもできます。
+
+Browser と Node.js で実装が異なります。
 
 ```js
-function Base64_btoa(source,             // @arg String:
-                     hasHighOrderByte) { // @arg Boolean(= false): true is has high-order byte (0x7f).
-                                         // @ret Base64String:
-                                         // @help: Base64.btoa
-    :
+// source code
+
+function Base64_btoa(source) { // @arg String: binary string.
+                               // @ret Base64String:
+                               // @help: Base64.btoa
+                               // @desc: Base64 encode wrapper
+//{@assert
+    _if(!Valid.type(source, "String"), Base64.btoa, "source");
+//}@assert
+
+    if ("btoa" in global) {
+        try {
+            return global["btoa"](source); // String to Base64String
+        } catch (o_o) {
+            // maybe. binary data has high-order bytes(non ascii value)
+        }
+        return global["btoa"]( ByteArray["toString"]( ByteArray["fromString"](source) ) ); // low-pass filter
+    }
+    return Base64_encode( ByteArray["fromString"](source) );
+}
+
+// for Node.js
+
+function Buffer_btoa(source) { // @arg String: binary string.
+                               // @ret Base64String:
+                               // @help: Base64.btoa
+                               // @desc: Base64 encode wrapper
+//{@assert
+    _if(!Valid.type(source, "String"), Base64.btoa, "source");
+//}@assert
+
+    return new Buffer(source, "ascii").toString("base64");
 }
 ```
 
@@ -58,44 +77,139 @@ function Base64_btoa(source,             // @arg String:
 
 Base64.atob(base64:Base64String):String は、Base64 文字列を 文字列に戻します。
 
+Browser と Node.js で実装が異なります。
+
 ```js
-function Base64_atob(base64) { // @arg Base64String:
+// source code
+
+function Base64_atob(source) { // @arg Base64String:
                                // @ret String:
                                // @help: Base64.atob
-    :
+                               // @desc: Base64 decode wrapper
+//{@assert
+    _if(!Valid.type(source, "String"), Base64.atob, "source");
+//}@assert
+
+    if ("atob" in global) {
+        try {
+            return global["atob"](source);
+        } catch (o_o) {
+            // maybe. broken base64 data
+        }
+    }
+    return ByteArray["toString"]( Base64_decode(source) );
+}
+
+// for Node.js
+
+function Buffer_atob(source) { // @arg Base64String:
+                               // @ret String:
+                               // @help: Base64.atob
+                               // @desc: Base64 decode wrapper
+//{@assert
+    _if(!Valid.type(source, "String"), Base64.atob, "source");
+//}@assert
+
+    return new Buffer(source, "base64").toString("ascii");
 }
 ```
 
 <a name="Base64.encode">
 ## Base64.encode
 
-Base64.encode(source:UTF16CharCodeArray, toURLSafe64:Boolean = false):Base64String/URLSafe64String は、 source に 数値化されたUTF16の文字コードの配列を受け取り、Base64 文字列に変換します。
+Base64.encode(source:[ByteArray][]):[Base64String][] は、 source の 0〜255 の数値の配列を [Base64String][] に変換します。
 
-toURLSafe64 に true を指定すると、URLSafe64 文字列に変換します。
+Browser と Node.js で実装が異なります。
 
 ```js
-function Base64_encode(source,        // @arg UTF16CharCodeArray:
-                       toURLSafe64) { // @arg Boolean(= false): true is URLSafe64
-                                      // @ret Base64String/URLSafe64String:
-                                      // @help: Base64.encode
-                                      // @desc: UTF16CharCodeArray to Base64String
-    :
+// source code
+
+function Base64_encode(source) { // @arg ByteArray: [0xff, ...]
+                                 // @ret Base64String:
+                                 // @help: Base64.encode
+                                 // @desc: ByteArray to Base64String.
+    return ByteArray["toString"](Base64_encodeArray(source));
+}
+
+// Node.js
+
+function Buffer_encode(source) { // @arg ByteArray: [0xff, ...]
+                                 // @ret Base64String/URLSafe64String:
+                                 // @help: Base64.encode
+                                 // @desc: ByteArray to Base64String.
+//{@assert
+    _if(!Valid.type(source, "Array"), Base64.encode, "source");
+//}@assert
+
+    return new Buffer(source).toString("base64");
 }
 ```
 
 <a name="Base64.decode">
 ## Base64.decode
 
-Base64.decode(source:Base64String/URLSafe64String):UTF16CharCodeArray は、Base64 文字列 または URLSafe64 文字列を受け取り、数値化されたUTF16の文字コードの配列を返します。
+Base64.decode(source:Base64String):ByteArray は、Base64 文字列を受け取り、0〜255 の数値の配列を返します。
+
+Browser と Node.js で実装が異なります。
 
 ```js
-function Base64_decode(source) { // @arg Base64String/URLSafe64String:
-                                 // @ret UTF16CharCodeArray:
+// source code
+
+function Base64_decode(source) { // @arg Base64String:
+                                 // @ret ByteArray: [0xff, ...]
                                  // @help: Base64.decode
-                                 // @desc: Base64String to UTF16CharCodeArray
-    :
+                                 // @desc: Base64String to ByteArray.
+    return Base64_decodeArray( ByteArray["fromString"](source) );
+}
+
+// Node.js
+
+function Buffer_decode(source) { // @arg Base64String:
+                                 // @ret ByteArray: [0xff, ...]
+                                 // @help: Base64.decode
+                                 // @desc: Base64String to ByteArray.
+//{@assert
+    _if(!Valid.type(source, "String"), Base64.decode, "source");
+//}@assert
+
+    return Array.prototype.slice.call( new Buffer(source, "base64") ); // Buffer -> Array
 }
 ```
+
+## Base64.encodeArray
+
+Base64.encodeArray(source:[ByteArray][]):[Base64ByteArray][] は、0〜255 の数値の配列を Base64 化した数値の配列に変換します。
+
+```js
+```
+
+## Base64.decodeArray
+
+Base64.decodeArray(source:[Base64ByteArray][]):[ByteArray][] は、Base64 化した数値の配列を 0〜255 の数値の配列に変換します。
+
+```js
+```
+
+## Base64.encodeTypedArray
+Base64.encodeTypedArray(source:[Uint8Array][]):[Base64Uint8Array][] は、0〜255 の数値の配列を Base64 化した数値の TypedArray に変換します。
+
+```js
+```
+
+## Base64.decodeTypedArray
+Base64.decodeTypedArray(source:[Base64Uint8Array][]):[Uint8Array][] は、Base64 化した数値の TypedArray を 0〜255 の数値の配列に変換します。
+
+```js
+```
+
+## Base64.toURLSafe64
+Base64.toURLSafe64(source:[Base64String][]):[URLSafe64String][] は、
+
+
+## Base64.fromURLSafe64
+Base64.fromURLSafe64(source:[URLSafe64String][]):[Base64String][] は、
+
+
 
 [TypedArray]: https://developer.mozilla.org/ja/docs/Web/JavaScript/Typed_arrays
 [ByteArray.js]: https://github.com/uupaa/ByteArray.js
@@ -105,4 +219,4 @@ function Base64_decode(source) { // @arg Base64String/URLSafe64String:
 [Base64Uint8Array]: #Base64Uint8Array
 [Uint8Array]: #Uint8Array
 [Base64String]: #Base64String
-[URLSafeString]: #URLSafeString
+[URLSafe64String]: #URLSafe64String
