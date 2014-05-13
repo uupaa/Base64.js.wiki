@@ -258,7 +258,7 @@ var typedBase64 = Base64.encodeTypedArray( typedSource );
 var typedRevert = Base64.decodeTypedArray( typedBase64 );
 
 console.log( JSON.stringify(Array.prototype.slice.call(typedSource)) ===
-             JSON.stringify(Array.prototype.slice.call(typedRevert)) );
+             JSON.stringify(Array.prototype.slice.call(typedRevert)) ); // -> true
 ```
 
 ## Base64.decodeTypedArray
@@ -316,19 +316,12 @@ function Base64_toURLSafe64(source) { // @arg Base64String:
 ```
 
 ```js
-function testURLSafe64(next) {
-
     var source = "0=~|"; // -> URLSafe64("0=~|") -> "MD1-fA"
                          // ->    Base64("0=~|") -> "MD1+fA=="
     var urlsafe64 = Base64.toURLSafe64( Base64.encode( ByteArray.fromString(source) ) );
     var revert = ByteArray.toString( Base64.decode( Base64.fromURLSafe64( urlsafe64 ) ) );
 
-    if (source !== revert || /[\+\/\=]/.test(urlsafe64)) {
-        next && next.miss();
-    } else {
-        next && next.pass();
-    }
-}
+    console.log(source === revert); // -> true
 ```
 
 
