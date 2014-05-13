@@ -20,7 +20,7 @@ Base64.js は、String/Array/Uint8Array と Base64String/Base64ByteArray/Base64U
 | <a name="Base64Uint8Array"></a>Base64Uint8Array | 0〜255 までの数値(Base64 化された ASCII 文字コード)で構成された Uint8Array です |
 | <a name="Uint8Array"></a>Uint8Array | UINT8(0〜255)の数値で構成された [TypedArray][] です |
 | <a name="Base64String"></a>Base64String | A-Z,a-z,0-9,+,/ と末尾のパディング(= または ==)から構成される文字列です |
-| <a name="URLSafe64String"></a>URLSafe64String | A-Z,a-z,0-9,-_ から構成された、URLの一部としてそのまま利用できるBase64 です。<br />`+`の代わりに`-`を使い、`/`の代わりに`_` を使います。末尾のパディング(=)はありません |
+| <a name="URLSafe64String"></a>URLSafe64String | A-Z,a-z,0-9,-_ から構成された、URLの一部としてそのまま利用できるBase64 の亜種です。<br />`+`の代わりに`-`を使い、`/`の代わりに`_` を使います。末尾のパディング(=, ==)はありません |
 
 <a name="Base64">
 # Base64
