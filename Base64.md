@@ -1,5 +1,5 @@
 # Base64.js
-Base64.js は、String/Array/Uint8Array と Base64String/Base64ByteArray/Base64Uint8Array の相互変換機能を提供します。
+Base64.js は、文字列や数値化された文字列の配列を Base64 でエンコードまたはデコードします。
 
 | API |               |
 |-----|---------------|
