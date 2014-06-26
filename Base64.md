@@ -80,7 +80,7 @@ console.log(source === revert); // -> true
 
 
 ## Base64.encode
-Base64.encode(source:[Uint8Array][]):[Base64Uint8Array][] は、0〜255 の数値の配列を Base64 化した数値の TypedArray に変換します。
+Base64.encode(source:[Uint8Array][]):[Base64Uint8Array][] は、Uint8Array に格納されている値を Base64 でエンコードします。
 
 ```js
 function Base64_encode(source) { // @arg Uint8Array
@@ -137,7 +137,7 @@ console.log( JSON.stringify(Array.prototype.slice.call(typedSource)) ===
 
 
 ## Base64.decode
-Base64.decode(source:[Base64Uint8Array][]):[Uint8Array][] は、Base64 化した数値の TypedArray を 0〜255 の数値の配列に変換します。
+Base64.decode(source:[Base64Uint8Array][]):[Uint8Array][] は、Uint8Array に格納されている値を Base64 でデコードします。
 
 ```js
 function Base64_decode(source) { // @arg Base64Uint8Array
