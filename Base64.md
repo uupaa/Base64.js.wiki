@@ -15,7 +15,7 @@ Base64.js は、文字列や数値化された文字列の配列を Base64 で�
 
 ## Base64
 
-Base64(source:String):[Base64String][] は、[Base64.btoa](#Base64.btoa) の alias です。
+Base64(source:String):[Base64String][] は、[Base64.btoa](#base64btoa) の alias です。
 
 ## Base64.btoa
 
