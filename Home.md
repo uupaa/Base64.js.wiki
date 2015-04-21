@@ -1,1 +1,1 @@
-Welcome to the Base64.js wiki!
+Base64.js は Base64 に変換する機能を提供します。
