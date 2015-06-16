@@ -1,5 +1,7 @@
 ## API
 
+Base64 は WebModule 名前空間に存在します。実際に利用する際は、`window.WebModule.Base64.xxx` と記述することで API にアクセスできます。
+
 ```js
 var Base64 = {
     "btoa":     Base64_btoa,    // Base64.btoa(source:String):Base64String
