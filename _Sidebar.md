@@ -1,2 +1,3 @@
-- [Home](./Home)
-    - [API](./Base64)
+[Home](./Home)
+
+- [API](./Base64)
