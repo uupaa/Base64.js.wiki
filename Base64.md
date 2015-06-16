@@ -1,6 +1,7 @@
 ## API
 
-Base64 は WebModule 名前空間に存在します。実際に利用する際は、`window.WebModule.Base64.xxx` と記述することで API にアクセスできます。
+Base64 オブジェクトは WebModule 名前空間に配置されています。  
+利用時は `window.WebModule.Base64.xxx` と記述してください。
 
 ```js
 var Base64 = {
